@@ -9,12 +9,14 @@ import (
 )
 
 var pageFiles = map[string]string{
-	"home":        "templates/pages/home.tmpl",
-	"hangar":      "templates/pages/hangar.tmpl",
-	"scenarios":   "templates/pages/scenarios.tmpl",
-	"cooperation": "templates/pages/cooperation.tmpl",
-	"crew":        "templates/pages/crew.tmpl",
-	"contact":     "templates/pages/contact.tmpl",
+	"home":      "templates/pages/home.tmpl",
+	"hangar":    "templates/pages/hangar.tmpl",
+	"scenarios": "templates/pages/scenarios.tmpl",
+	"news":      "templates/pages/news.tmpl",
+	"programs":  "templates/pages/programs.tmpl",
+	"projects":  "templates/pages/projects.tmpl",
+	"crew":      "templates/pages/crew.tmpl",
+	"contact":   "templates/pages/contact.tmpl",
 }
 
 // Renderer owns one parsed *template.Template per page key
@@ -34,7 +36,12 @@ func tr(strings map[string]string, key string) string {
 }
 
 var funcMap = template.FuncMap{
-	"tr": tr,
+	"tr":          tr,
+	"isNew":       isNew,
+	"fmtDate":     fmtDate,
+	"isoDate":     isoDate,
+	"newsView":    newsView,
+	"catalogView": catalogView,
 }
 
 func NewRenderer(fsys fs.FS) (*Renderer, error) {

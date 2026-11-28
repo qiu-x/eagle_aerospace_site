@@ -59,11 +59,27 @@ func ScenariosHandler(r *tmpl.Renderer, lang tmpl.Lang) http.HandlerFunc {
 	}
 }
 
-func CooperationHandler(r *tmpl.Renderer, lang tmpl.Lang) http.HandlerFunc {
+func NewsHandler(r *tmpl.Renderer, lang tmpl.Lang) http.HandlerFunc {
 	site := tmpl.SiteFor(lang)
 	return func(w http.ResponseWriter, req *http.Request) {
-		renderOrFail(w, r, "cooperation",
-			newBaseData(lang, "cooperation", "page-cooperation", "cooperation", req.URL.Path, site.Cooperation, nil))
+		renderOrFail(w, r, "news",
+			newBaseData(lang, "news", "page-news", "news", req.URL.Path, site.News, nil))
+	}
+}
+
+func ProgramsHandler(r *tmpl.Renderer, lang tmpl.Lang) http.HandlerFunc {
+	site := tmpl.SiteFor(lang)
+	return func(w http.ResponseWriter, req *http.Request) {
+		renderOrFail(w, r, "programs",
+			newBaseData(lang, "programs", "page-programs", "programs", req.URL.Path, site.Programs, nil))
+	}
+}
+
+func ProjectsHandler(r *tmpl.Renderer, lang tmpl.Lang) http.HandlerFunc {
+	site := tmpl.SiteFor(lang)
+	return func(w http.ResponseWriter, req *http.Request) {
+		renderOrFail(w, r, "projects",
+			newBaseData(lang, "projects", "page-projects", "projects", req.URL.Path, site.Projects, nil))
 	}
 }
 

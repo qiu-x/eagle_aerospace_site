@@ -32,10 +32,13 @@ jobs:
         run: |
           go build -trimpath -ldflags '-s -w' -o eagle_site .
 
-      - name: Smoke-vet & build all packages
+      - name: Smoke-vet, build & test all packages
+        # Tests also fail on leftover "[UZUPEŁNIJ" content placeholders,
+        # so unfinished copy never reaches production.
         run: |
           go vet ./...
           go build ./...
+          go test -count=1 ./...
 
       - name: Package release tarball
         run: |

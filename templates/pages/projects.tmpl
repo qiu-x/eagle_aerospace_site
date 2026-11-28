@@ -1,0 +1,50 @@
+{{define "page"}}
+{{with .Content}}
+<section class="container section">
+  <header class="section-head">
+    <p class="eyebrow">{{.Tagline}}</p>
+    <h1>{{.Heading}}</h1>
+    <p class="section-head__lead">{{.Lead}}</p>
+  </header>
+
+  {{with .Items}}
+  <div class="card-grid">
+    {{range .}}
+    <article class="card{{if isNew .NewUntil}} card--new{{end}}" id="{{.ID}}">
+      {{if isNew .NewUntil}}{{template "badge_new" $.Strings}}{{end}}
+      <div class="card__body">
+        <p class="news-entry__meta">
+          <time datetime="{{isoDate .Date}}">{{fmtDate $.Lang .Date}}</time>
+          <span class="news-entry__kind">{{.Kind}}</span>
+        </p>
+        <h2 class="card__title">{{.Title}}</h2>
+        <p class="card__text">{{.Text}}</p>
+        {{with .Link.Href}}<p class="card__actions"><a class="text-link" href="{{.}}">{{$.Content.CTAButton}}</a></p>{{end}}
+      </div>
+    </article>
+    {{end}}
+  </div>
+  {{else}}
+  <h2 class="catalog-group__title">{{.ConceptHeading}}</h2>
+  <div class="feature-list feature-list--text">
+    {{range .Concept}}
+    <article class="feature-row">
+      <div class="feature-row__body">
+        <h3>{{.Title}}</h3>
+        <p>{{.Text}}</p>
+      </div>
+    </article>
+    {{end}}
+  </div>
+
+  <div class="inline-cta inline-cta--empty">
+    <div>
+      <h2 class="inline-cta__title">{{.EmptyHeading}}</h2>
+      <p>{{.EmptyText}}</p>
+    </div>
+    <a class="btn btn--primary" href="{{$.HomeHref}}contact">{{.CTAButton}}</a>
+  </div>
+  {{end}}
+</section>
+{{end}}
+{{end}}

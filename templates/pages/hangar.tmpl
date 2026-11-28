@@ -10,23 +10,35 @@
   {{range .Groups}}
   <section class="catalog-group">
     <h2 class="catalog-group__title">{{.Label}}</h2>
-    <div class="card-grid">
-      {{range .Items}}
-      <article class="card">
-        {{if .ImgPath}}
-        <div class="card__media" aria-hidden="true">
-          <img src="{{.ImgPath}}" alt="{{.Alt}}">
-        </div>
-        {{end}}
-        <div class="card__body">
-          <p class="eyebrow">{{.Name}}</p>
-          <h3 class="card__title">{{.Description}}</h3>
-        </div>
-      </article>
-      {{end}}
-    </div>
+    {{with .Intro}}<p class="catalog-group__intro">{{.}}</p>{{end}}
+    {{with .Items}}
+    <div class="card-grid">{{range .}}{{template "catalog_card" (catalogView $ . 3)}}{{end}}</div>
+    {{end}}
+    {{range .Families}}
+    <section class="catalog-family" id="{{.ID}}">
+      <h3 class="catalog-family__title">{{.Label}}</h3>
+      {{with .Intro}}<p class="statement statement--sm">{{.}}</p>{{end}}
+      <div class="card-grid">{{range .Items}}{{template "catalog_card" (catalogView $ . 4)}}{{end}}</div>
+    </section>
+    {{end}}
   </section>
   {{end}}
 </section>
 {{end}}
+{{end}}
+
+{{define "catalog_card"}}
+<article class="card platform{{if isNew .Item.NewUntil}} card--new{{end}}" id="{{.Item.ID}}">
+  {{if isNew .Item.NewUntil}}{{template "badge_new" .Strings}}{{end}}
+  {{if .Item.ImgPath}}
+  <div class="card__media">
+    <img src="{{.Item.ImgPath}}" alt="{{.Item.Alt}}" loading="lazy">
+  </div>
+  {{end}}
+  <div class="card__body">
+    {{if eq .Level 4}}<h4 class="card__title platform__name">{{.Item.Name}}</h4>{{else}}<h3 class="card__title platform__name">{{.Item.Name}}</h3>{{end}}
+    {{with .Item.Code}}<p class="platform__code">{{.}}</p>{{end}}
+    <p class="card__text">{{.Item.Description}}</p>
+  </div>
+</article>
 {{end}}

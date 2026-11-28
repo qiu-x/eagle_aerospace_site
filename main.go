@@ -27,8 +27,14 @@ type Config struct {
 	SMTPPass        string
 	SMTPFrom        string
 	SMTPTo          string
+	SMTPTLS         string
+	SMTPTimeout     time.Duration
 	SubmissionsFile string
 }
+
+// smtpPassEnv holds the SMTP password. Prefer it over -smtp-pass, which is
+// visible to every user in `ps` and in shell history.
+const smtpPassEnv = "EAGLE_SMTP_PASS"
 
 func newConfig(args []string) (Config, error) {
 	var cfg Config
@@ -39,11 +45,16 @@ func newConfig(args []string) (Config, error) {
 	flags.StringVar(&cfg.SMTPAddr, "smtp-addr", "",
 		"SMTP server (host:port, e.g. smtp.example.com:587). Empty disables SMTP.")
 	flags.StringVar(&cfg.SMTPUser, "smtp-user", "", "SMTP auth user (optional).")
-	flags.StringVar(&cfg.SMTPPass, "smtp-pass", "", "SMTP auth password (optional).")
+	flags.StringVar(&cfg.SMTPPass, "smtp-pass", "",
+		"SMTP auth password. Deprecated: visible in the process list; set "+smtpPassEnv+" instead.")
 	flags.StringVar(&cfg.SMTPFrom, "smtp-from", "",
 		"From address used in outgoing mail (required when smtp-addr is set).")
 	flags.StringVar(&cfg.SMTPTo, "smtp-to", "",
 		"Recipient address for contact submissions (required when smtp-addr is set).")
+	flags.StringVar(&cfg.SMTPTLS, "smtp-tls", "auto",
+		"SMTP encryption: auto (465 = implicit TLS, otherwise STARTTLS), implicit or starttls. Plaintext is never used.")
+	flags.DurationVar(&cfg.SMTPTimeout, "smtp-timeout", 20*time.Second,
+		"Upper bound for one SMTP delivery, dial to QUIT.")
 	flags.StringVar(&cfg.SubmissionsFile, "submissions-file", "submissions.jsonl",
 		"Path to JSONL backup file for contact submissions. Empty disables file backup.")
 
@@ -65,12 +76,26 @@ func buildSink(cfg Config, logger *slog.Logger) (*submission.Sink, error) {
 		if cfg.SMTPFrom == "" || cfg.SMTPTo == "" {
 			return nil, fmt.Errorf("-smtp-addr is set but -smtp-from or -smtp-to is empty")
 		}
+		mode, err := submission.ParseTLSMode(cfg.SMTPTLS)
+		if err != nil {
+			return nil, err
+		}
+		pass := os.Getenv(smtpPassEnv)
+		if pass == "" && cfg.SMTPPass != "" {
+			logger.Warn("SMTP password passed with -smtp-pass is visible in the process list; set " + smtpPassEnv + " instead")
+			pass = cfg.SMTPPass
+		}
+		if cfg.SMTPUser != "" && pass == "" {
+			logger.Error("-smtp-user is set but no SMTP password was provided; set " + smtpPassEnv)
+		}
 		smtpCfg = &submission.SMTPConfig{
-			Addr: cfg.SMTPAddr,
-			User: cfg.SMTPUser,
-			Pass: cfg.SMTPPass,
-			From: cfg.SMTPFrom,
-			To:   cfg.SMTPTo,
+			Addr:        cfg.SMTPAddr,
+			User:        cfg.SMTPUser,
+			Pass:        pass,
+			From:        cfg.SMTPFrom,
+			To:          cfg.SMTPTo,
+			TLS:         mode,
+			SendTimeout: cfg.SMTPTimeout,
 		}
 	}
 	return submission.New(smtpCfg, cfg.SubmissionsFile, logger), nil

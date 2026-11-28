@@ -1,10 +1,15 @@
 package tmpl
 
-var siteEN = SiteData{
+// Structure must mirror data_pl.go one-to-one (same items, IDs and order);
+// TestLanguageParity enforces it.
+
+var siteEN = finalize(SiteData{
 	NavItems: []NavItem{
 		{Label: "Hangar", Href: "/en/hangar", Key: "hangar"},
 		{Label: "Scenarios", Href: "/en/scenarios", Key: "scenarios"},
-		// {Label: "Cooperation", Href: "/en/cooperation", Key: "cooperation"},
+		{Label: "Projects", Href: "/en/projects", Key: "projects"},
+		{Label: "Programs", Href: "/en/programs", Key: "programs"},
+		{Label: "News", Href: "/en/news", Key: "news"},
 		{Label: "Crew", Href: "/en/crew", Key: "crew"},
 		{Label: "Get in touch", Href: "/en/contact", Key: "contact"},
 	},
@@ -13,7 +18,7 @@ var siteEN = SiteData{
 		"nav.toggle_open":         "Open menu",
 		"nav.toggle_close":        "Close menu",
 		"nav.lang_label":          "Choose language",
-		"footer.about":            "Polish unmanned aerial systems, designed and built locally. Engineering that performs where standard solutions fall short.",
+		"footer.about":            "Polish unmanned aerial systems, designed and built locally in Rzeszów.",
 		"footer.nav_title":        "Navigation",
 		"footer.contact_title":    "Contact",
 		"footer.copyright":        "© Eagle Aerospace · All rights reserved",
@@ -25,6 +30,12 @@ var siteEN = SiteData{
 		"err.contact.topic":       "Choose a subject for your enquiry.",
 		"err.contact.message_req": "Please write a brief message.",
 		"err.contact.message_min": "The message is too short - please outline what it concerns.",
+		"badge.new":               "New",
+		"news.kind.module":        "New module",
+		"news.kind.project":       "New project",
+		"news.kind.completed":     "Project completed",
+		"scenario.platforms":      "Platforms",
+		"program.partner":         "Partner",
 	},
 
 	Meta: map[string]PageMeta{
@@ -34,15 +45,23 @@ var siteEN = SiteData{
 		},
 		"hangar": {
 			Title:    "Hangar - Eagle Aerospace",
-			MetaDesc: "Eagle Aerospace catalogue of unmanned platforms - fixed-wing, VTOL and multirotor aircraft.",
+			MetaDesc: "Eagle Aerospace catalogue of unmanned platforms - fixed-wing, VTOL and multirotor aircraft for rough terrain and payload delivery.",
 		},
 		"scenarios": {
 			Title:    "Scenarios - Eagle Aerospace",
-			MetaDesc: "Technical inspections, precision agriculture, search and rescue, environmental monitoring - operational use cases for Eagle Aerospace platforms.",
+			MetaDesc: "Wildfire detection, building interior reconnaissance, mountain search and rescue, floods and urgent payload delivery - use cases for Eagle Aerospace platforms in emergency services and the public sector.",
 		},
-		"cooperation": {
-			Title:    "Cooperation - Eagle Aerospace",
-			MetaDesc: "Eagle Aerospace cooperation with universities, research units and public institutions.",
+		"news": {
+			Title:    "News - Eagle Aerospace",
+			MetaDesc: "New modules, new projects and completed work from the Eagle Aerospace team.",
+		},
+		"programs": {
+			Title:    "Programs - Eagle Aerospace",
+			MetaDesc: "Eagle Aerospace research programs run with technical universities: EagleEDU and EagleAI.",
+		},
+		"projects": {
+			Title:    "Projects - Eagle Aerospace",
+			MetaDesc: "Deployments, field tests and custom builds of Eagle Aerospace platforms.",
 		},
 		"crew": {
 			Title:    "Crew - Eagle Aerospace",
@@ -58,9 +77,8 @@ var siteEN = SiteData{
 		Tagline: "Eagle Aerospace · Rzeszów",
 		Heading: "Unmanned aerial systems for demanding environments.",
 		Lead: "Eagle Aerospace designs and manufactures unmanned aerial vehicles for the " +
-			"public sector, uniformed services and research institutions. We build systems " +
-			"that perform where standard solutions fall short - in difficult terrain and " +
-			"under demanding conditions.",
+			"public sector, uniformed services and research institutions. We build them " +
+			"from the ground up, for missions in difficult terrain and under demanding conditions.",
 		CTACatalog: "Browse the platform catalogue",
 		CTAContact: "Get in touch",
 		Stats: []HomeStat{
@@ -68,9 +86,10 @@ var siteEN = SiteData{
 			{Key: "Engineering", Value: "Local, from the ground up"},
 			{Key: "Location", Value: "Rzeszów · Aviation Valley"},
 		},
+		Statement:    "Standard drones stop where the real mission begins.",
 		AreasEyebrow: "Application areas",
 		AreasHeading: "What we build, and who it's for",
-		AreasLead:    "Three primary directions in which our platforms are used today by industrial, academic and public-sector partners.",
+		AreasLead:    "Three primary directions our platforms are designed for.",
 		Highlights: []MediaCard{
 			{
 				Title:   "Technical inspections",
@@ -91,6 +110,12 @@ var siteEN = SiteData{
 				Alt:     "Terrain mapping and data transmission network",
 			},
 		},
+		LatestEyebrow: "News",
+		LatestHeading: "Latest",
+		LatestCTA:     "All news",
+		CTABandText:   "We fly when others must stay grounded.",
+		CTABandLead:   "Tell us about the mission - you'll talk directly to the engineers who design our platforms.",
+		CTABandButton: "Get in touch",
 	},
 
 	Hangar: HangarPageData{
@@ -103,9 +128,9 @@ var siteEN = SiteData{
 			{
 				Label: "Class I - Fixed-wing",
 				Items: []CatalogItem{
-					{Name: "EA-F1", Description: "Agile flying wing for rapid response to detected threats."},
-					{Name: "EA-F2", Description: "Fixed-wing platform for long-endurance area monitoring and ISR missions."},
-					{Name: "EA-F3", Description: "Compact flying wing that folds down to backpack size. Designed for monitoring and area patrol."},
+					{ID: "kobuz", Name: "Kobuz", Code: "EA-F1", Description: "Agile flying wing for rapid response to detected threats."},
+					{ID: "kania", Name: "Kania", Code: "EA-F2", Description: "Fixed-wing platform for long-endurance area monitoring and ISR missions."},
+					{ID: "jerzyk", Name: "Jerzyk", Code: "EA-F3", Description: "Compact flying wing that folds down to backpack size. Designed for monitoring and area patrol."},
 				},
 			},
 			{
@@ -113,74 +138,183 @@ var siteEN = SiteData{
 				Items: []CatalogItem{
 					// {Name: "EA-V1", Description: "Hybrid VTOL - vertical take-off, horizontal cruise, no runway required."},
 					// {Name: "EA-V2", Description: "Tilt-rotor designed for long-endurance patrol missions."},
-					{Name: "EA-V3", Description: "Modified F3 platform with reinforced propulsion enabling vertical take-off and landing."},
+					{ID: "jerzyk-v", Name: "Jerzyk V", Code: "EA-V3", Description: "Modified Jerzyk platform with reinforced propulsion enabling vertical take-off and landing."},
 				},
 			},
 			{
 				Label: "Class III - Multirotor",
-				Items: []CatalogItem{
-					 {Name: "EA-M1", Description: "Quadcopter with a 65 cm diagonal, rated for payloads up to 2 kg."},
-					 {Name: "EA-M2", Description: "Agile FPV quadcopter for fast operations in hard-to-reach terrain."},
-			//		{Name: "EA-M3", Description: "Micro multirotor for indoor operations."},
+				Families: []CatalogFamily{
+					{
+						ID:    "trudny-teren",
+						Label: "Built for rough terrain",
+						Intro: "Safety and unbroken operational control in the roughest terrain.",
+						Items: []CatalogItem{
+							{ID: "sowa", Name: "Sowa", Code: "EA-M3", Description: "Micro multirotor for indoor operations.", NewUntil: badgeUntil},
+							{ID: "kozica", Name: "Kozica", Code: "EA-M2", Description: "Agile FPV quadcopter for fast operations in hard-to-reach terrain."},
+							{ID: "halny", Name: "Halny", Description: "Larger multirotor designed to detect forest-fire hotspots.", NewUntil: badgeUntil},
+						},
+					},
+					{
+						ID:    "ladunek",
+						Label: "Built to carry payload",
+						Items: []CatalogItem{
+							{ID: "bocian", Name: "Bocian", Code: "EA-M1", Description: "Quadcopter with a 65 cm diagonal, rated for payloads up to 2 kg."},
+						},
+					},
 				},
 			},
 		},
 	},
 
 	Scenarios: ScenariosPageData{
-		Heading: "Scenarios",
-		Tagline: "We don't sell drones. We solve specific problems.",
+		Heading:   "Scenarios",
+		Tagline:   "We don't sell drones. We solve specific problems.",
+		Statement: "Where others hit their limits, we're just getting started.",
 		Lead: "Eagle Aerospace unmanned systems are designed for operations where precision, " +
-			"range and human safety are critical. They support people in environments with " +
-			"elevated risk.",
+			"range and human safety are critical. They support emergency services in " +
+			"environments with elevated risk.",
 		Scenarios: []ScenarioCard{
 			{
-				Title: "Technical inspections",
-				Text:  "Survey of linear infrastructure, bridges, power plants and industrial installations without engaging specialised rope-access teams.",
+				Title: "Wildfire hotspot detection",
+				Text: "Every minute of delay means a larger area on fire. Halny is designed to fly over " +
+					"forest areas and pinpoint hotspots from the air. Crews are sent where they are " +
+					"needed before the fire spreads.",
+				Platforms: []Link{{Href: "/en/hangar#halny", Label: "Halny"}},
 			},
 			{
-				Title: "Precision agriculture",
-				Text:  "Multispectral crop mapping, plant-health monitoring and spraying support based on precise in-flight data.",
+				Title: "Building interior reconnaissance",
+				Text: "A smoke-filled hall or a partly collapsed building is no place to send people in " +
+					"blind. Sowa, a micro multirotor for indoor operations, goes in first. The decision " +
+					"to enter is based on what the team sees, not on guesswork.",
+				Platforms: []Link{{Href: "/en/hangar#sowa", Label: "Sowa"}},
 			},
 			{
-				Title: "Search and rescue",
-				Text:  "Aerial search, equipment delivery into inaccessible zones and coordination of rescue operations in difficult terrain.",
+				Title: "Mountain search and rescue",
+				Text: "In the mountains time is critical, and the terrain slows every search team. Jerzyk " +
+					"folds to backpack size and goes into the field with the team, while the agile Kozica " +
+					"reaches places that are hard to access on foot. The search area can be checked from " +
+					"the air before rescuers get there.",
+				Platforms: []Link{{Href: "/en/hangar#jerzyk", Label: "Jerzyk"}, {Href: "/en/hangar#kozica", Label: "Kozica"}},
+			},
+			{
+				Title: "Flood crisis management",
+				Text: "The crisis team needs a current picture: where a levee has failed, which roads are " +
+					"passable, where people are waiting. Kania is designed for long-endurance monitoring " +
+					"of large areas, and Kobuz for rapid response to reported threats. Decisions are made " +
+					"on live data from the air.",
+				Platforms: []Link{{Href: "/en/hangar#kania", Label: "Kania"}, {Href: "/en/hangar#kobuz", Label: "Kobuz"}},
+			},
+			{
+				Title: "Urgent payload delivery",
+				Text: "When a road is flooded, blocked or simply not there, urgent equipment has to arrive " +
+					"another way. Bocian is designed to carry payloads up to 2 kg - a first-aid kit, " +
+					"medicine or medical equipment. Help arrives without waiting for the terrain to clear.",
+				Platforms: []Link{{Href: "/en/hangar#bocian", Label: "Bocian"}},
+			},
+			{
+				Title: "Critical infrastructure protection",
+				Text: "Power lines, pipelines and energy sites stretch for kilometres, and a ground patrol " +
+					"cannot be everywhere. Kania is designed for long-endurance area monitoring, and " +
+					"Jerzyk for terrain patrol. The site operator gets a regular view from the air and " +
+					"responds faster to intrusions.",
+				Platforms: []Link{{Href: "/en/hangar#kania", Label: "Kania"}, {Href: "/en/hangar#jerzyk", Label: "Jerzyk"}},
 			},
 			{
 				Title: "Environmental monitoring",
-				Text:  "Observation of protected areas, air-quality control, detection of pollution and changes in the landscape.",
+				Text: "Protected areas, reservoirs and post-industrial land need regular observation, " +
+					"often in places that are hard to reach on foot. Kania is designed for long flights " +
+					"over large areas. Environmental agencies spot pollution and landscape changes sooner.",
+				Platforms: []Link{{Href: "/en/hangar#kania", Label: "Kania"}},
+			},
+			{
+				Title: "Technical inspections",
+				Text: "Inspecting a bridge, a chimney or a power line usually means scaffolding, rope-access " +
+					"teams and downtime. A drone surveys the structure from the air, with no risk to people " +
+					"and no interruption to operations. The asset owner gets condition documentation " +
+					"without engaging work-at-height crews.",
 			},
 		},
 	},
 
-	Cooperation: CooperationPageData{
-		Heading: "Cooperation",
+	News: NewsPageData{
+		Heading:   "News",
+		Tagline:   "What's new in the hangar",
+		Lead:      "New modules, new projects and completed work - newest first.",
+		EmptyText: "The first entries are coming soon.",
+		Entries: []NewsEntry{
+			{
+				ID:    "eagleedu-start",
+				Date:  mustDate("2026-12-01"), // [UZUPEŁNIJ: same date as data_pl.go]
+				Kind:  NewsProject,
+				Title: "EagleEDU program launches",
+				Text: "We are launching the EagleEDU program together with Rzeszów University of Technology. " +
+					"[UZUPEŁNIJ: program goal, 1–2 sentences]",
+				Link: Link{Href: "/en/programs#eagleedu", Label: "See the program"},
+			},
+			{
+				ID:    "eagleai-start",
+				Date:  mustDate("2026-12-01"), // [UZUPEŁNIJ: same date as data_pl.go]
+				Kind:  NewsProject,
+				Title: "EagleAI program launches",
+				Text: "We are launching the EagleAI program together with Warsaw University of Technology. " +
+					"[UZUPEŁNIJ: program goal, 1–2 sentences]",
+				Link: Link{Href: "/en/programs#eagleai", Label: "See the program"},
+			},
+		},
+	},
+
+	Programs: ProgramsPageData{
+		Heading: "Programs",
 		Tagline: "Industry and science sharing the same airspace",
-		Lead: "Eagle Aerospace develops in close cooperation with the academic community and " +
-			"research institutions. Our partnership with the Rzeszów University of Technology, " +
-			"one of Poland's leading aviation centres, lets us combine the latest research " +
-			"with hands-on design of unmanned systems.",
-		LeadImgPath:   "/content/img/map_network.png",
-		LeadImgAlt:    "Network of cooperating research centres in Poland",
-		PartnersTitle: "Partners and institutions",
-		Media: []MediaCard{
+		Lead: "Eagle Aerospace grows in cooperation with the academic community. Programs with " +
+			"technical universities let us combine the latest research with hands-on design of " +
+			"unmanned systems. Both programs are at an early stage.",
+		Programs: []Program{
 			{
-				Title: "Joint research projects",
-				Text:  "Airframe construction, aerodynamic characteristics and new approaches to electric propulsion.",
+				ID:       "eagleedu",
+				Name:     "EagleEDU",
+				Partner:  "Rzeszów University of Technology",
+				Status:   "Early stage",
+				Text:     "[UZUPEŁNIJ: EagleEDU program goal, 1–2 sentences]",
+				NewUntil: badgeUntil,
 			},
 			{
-				Title: "Image-analysis algorithms",
-				Text:  "Machine-learning-based algorithms for automatic object detection and terrain classification.",
+				ID:       "eagleai",
+				Name:     "EagleAI",
+				Partner:  "Warsaw University of Technology",
+				Status:   "Early stage",
+				Text:     "[UZUPEŁNIJ: EagleAI program goal, 1–2 sentences]",
+				NewUntil: badgeUntil,
 			},
 		},
-		Partners: []PartnerCard{
-			{Name: "Rzeszów University of Technology"},
-			{Name: "Aviation Valley"},
-			{Name: "Institute of Aviation"},
-			{Name: "Research partner"},
-			{Name: "Industrial partner"},
-			{Name: "Public-sector partner"},
+		CTAText:   "Want to join a program or propose joint research?",
+		CTAButton: "Get in touch",
+	},
+
+	Projects: ProjectsPageData{
+		Heading: "Projects",
+		Tagline: "From prototype to a job in the field",
+		Lead: "This is where we'll show our platforms at work outside the workshop: client " +
+			"deployments, field tests and custom builds.",
+		ConceptHeading: "What you'll find here",
+		Concept: []MediaCard{
+			{
+				Title: "Deployments",
+				Text:  "Platforms handed over to clients: the problem they solve, the conditions they work in and what changed for the team.",
+			},
+			{
+				Title: "Field tests",
+				Text:  "Trials outside the lab: conditions, results and the lessons that feed back into the design.",
+			},
+			{
+				Title: "Custom builds",
+				Text:  "Aircraft built around specific requirements - from the first brief to a finished platform.",
+			},
 		},
+		EmptyHeading: "First projects coming soon",
+		EmptyText: "We'll describe them here once we can show concrete results. If you have a " +
+			"mission that could become one of them, let's talk.",
+		CTAButton: "Get in touch",
 	},
 
 	Crew: CrewPageData{
@@ -216,9 +350,9 @@ var siteEN = SiteData{
 			Email:   "biuro@eagleaero.space",
 			Phone:   "+48 883 550 701",
 			Address: []string{"ul. Słowackiego 7A/7 35-060 Rzeszów, Poland"},
-			KRS: "0001212701",
-			NIP: "8172223670",
-			REGON: "543537700",
+			KRS:     "0001212701",
+			NIP:     "8172223670",
+			REGON:   "543537700",
 		},
 		Labels: ContactLabels{
 			HoneypotLabel:    "Website",
@@ -237,4 +371,4 @@ var siteEN = SiteData{
 			CompanyLabel:     "Company info",
 		},
 	},
-}
+})
