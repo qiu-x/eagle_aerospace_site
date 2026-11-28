@@ -11,3 +11,21 @@ release_dir: "{{ releases_dir }}/{{ release_id }}"
 artifact_path: "{{ playbook_dir }}/artifact/eagle_site.tar.gz"
 
 keep_releases: 5
+
+# Contact submissions live outside releases/ so pruning old releases never deletes them.
+data_dir: "{{ install_root }}/data"
+submissions_file: "{{ data_dir }}/submissions.jsonl"
+
+# SMTP drop-in (opt-in). With the default false the role does not touch the
+# systemd unit at all. Set true only after checking host/port against
+# `systemctl --user cat eagle_site.service` and filling the env file.
+manage_smtp_dropin: false
+eagle_site_host: 127.0.0.1
+eagle_site_port: 8080
+smtp_addr: heracles.mxrouting.net:465
+smtp_tls: implicit
+smtp_user: biuro@eagleaero.space
+smtp_from: biuro@eagleaero.space
+smtp_to: biuro@eagleaero.space
+smtp_env_file: "{{ ansible_env.HOME }}/.config/eagle_site/smtp.env"
+systemd_user_dropin_dir: "{{ ansible_env.HOME }}/.config/systemd/user/eagle_site.service.d"

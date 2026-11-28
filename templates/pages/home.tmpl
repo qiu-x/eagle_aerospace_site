@@ -23,6 +23,12 @@
   </div>
 </section>
 
+{{with .Statement}}
+<section class="statement-band">
+  <div class="container">{{template "statement" .}}</div>
+</section>
+{{end}}
+
 <section class="container section">
   <header class="section-head">
     <p class="eyebrow">{{.AreasEyebrow}}</p>
@@ -35,7 +41,7 @@
     <article class="feature-row">
       {{if .ImgPath}}
       <figure class="feature-row__media media-frame">
-        <img src="{{.ImgPath}}" alt="{{.Alt}}">
+        <img src="{{.ImgPath}}" alt="{{.Alt}}" loading="lazy">
       </figure>
       {{end}}
       <div class="feature-row__body">
@@ -44,6 +50,29 @@
       </div>
     </article>
     {{end}}
+  </div>
+</section>
+
+{{with .Latest}}
+<section class="container section section--tight">
+  <header class="section-head section-head--row">
+    <div>
+      <p class="eyebrow">{{$.Content.LatestEyebrow}}</p>
+      <h2 class="section-head__title">{{$.Content.LatestHeading}}</h2>
+    </div>
+    <a class="text-link" href="{{$.HomeHref}}news">{{$.Content.LatestCTA}}</a>
+  </header>
+  <div class="card-grid">
+    {{range .}}{{template "news_entry" (newsView $ .)}}{{end}}
+  </div>
+</section>
+{{end}}
+
+<section class="cta-band">
+  <div class="container cta-band__inner">
+    {{template "statement" .CTABandText}}
+    <p class="cta-band__lead">{{.CTABandLead}}</p>
+    <a class="btn btn--primary" href="{{$.HomeHref}}contact">{{.CTABandButton}}</a>
   </div>
 </section>
 {{end}}

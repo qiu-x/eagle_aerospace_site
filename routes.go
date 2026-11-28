@@ -24,7 +24,11 @@ func addLocalizedRoutes(mux *http.ServeMux, prefix string, lang tmpl.Lang, r *tm
 	mux.Handle("GET "+prefix+"/{$}", page.HomeHandler(r, lang))
 	mux.Handle("GET "+prefix+"/hangar", page.HangarHandler(r, lang))
 	mux.Handle("GET "+prefix+"/scenarios", page.ScenariosHandler(r, lang))
-	mux.Handle("GET "+prefix+"/cooperation", page.CooperationHandler(r, lang))
+	mux.Handle("GET "+prefix+"/news", page.NewsHandler(r, lang))
+	mux.Handle("GET "+prefix+"/programs", page.ProgramsHandler(r, lang))
+	mux.Handle("GET "+prefix+"/projects", page.ProjectsHandler(r, lang))
+	// Cooperation was merged into Programs; keep old links working.
+	mux.Handle("GET "+prefix+"/cooperation", http.RedirectHandler(prefix+"/programs", http.StatusMovedPermanently))
 	mux.Handle("GET "+prefix+"/crew", page.CrewHandler(r, lang))
 	mux.Handle("GET "+prefix+"/contact", page.ContactGetHandler(r, lang))
 	mux.Handle("POST "+prefix+"/contact", page.ContactPostHandler(r, lang, sink))
@@ -40,10 +44,8 @@ func addRoutes(mux *http.ServeMux, r *tmpl.Renderer, sink *submission.Sink) {
 	// 302 REDIRECT to a localized home based on Accept-Language.
 	mux.HandleFunc("GET /{$}", page.LocaleRedirect)
 
-	for _, slug := range []string{"hangar", "scenarios", "cooperation", "crew", "contact"} {
-		target := "/pl/" + slug
-		mux.HandleFunc("GET /"+slug, func(w http.ResponseWriter, req *http.Request) {
-			http.Redirect(w, req, target, http.StatusMovedPermanently)
-		})
+	for _, slug := range []string{"hangar", "scenarios", "news", "programs", "projects", "crew", "contact"} {
+		mux.Handle("GET /"+slug, http.RedirectHandler("/pl/"+slug, http.StatusMovedPermanently))
 	}
+	mux.Handle("GET /cooperation", http.RedirectHandler("/pl/programs", http.StatusMovedPermanently))
 }

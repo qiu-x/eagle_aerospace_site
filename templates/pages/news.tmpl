@@ -1,0 +1,19 @@
+{{define "page"}}
+{{with .Content}}
+<section class="container section">
+  <header class="section-head">
+    <p class="eyebrow">{{.Tagline}}</p>
+    <h1>{{.Heading}}</h1>
+    <p class="section-head__lead">{{.Lead}}</p>
+  </header>
+
+  {{with .Entries}}
+  <div class="news-list">
+    {{range .}}{{template "news_entry" (newsView $ .)}}{{end}}
+  </div>
+  {{else}}
+  <p class="empty-state">{{.EmptyText}}</p>
+  {{end}}
+</section>
+{{end}}
+{{end}}

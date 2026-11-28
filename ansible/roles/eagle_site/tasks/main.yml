@@ -54,6 +54,52 @@
   loop_control:
     label: "{{ item.item }}"
 
+- name: Ensure persistent data directory exists (outside releases/)
+  ansible.builtin.file:
+    path: "{{ data_dir }}"
+    state: directory
+    mode: "0700"
+
+- name: SMTP drop-in (opt-in, no secrets)
+  when: manage_smtp_dropin | bool
+  block:
+    - name: Ensure SMTP env file directory exists
+      ansible.builtin.file:
+        path: "{{ smtp_env_file | dirname }}"
+        state: directory
+        mode: "0700"
+
+    - name: Ensure SMTP env file exists with mode 0600 (content is managed by hand)
+      ansible.builtin.file:
+        path: "{{ smtp_env_file }}"
+        state: touch
+        mode: "0600"
+        modification_time: preserve
+        access_time: preserve
+
+    - name: Ensure systemd user drop-in directory exists
+      ansible.builtin.file:
+        path: "{{ systemd_user_dropin_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Install SMTP drop-in
+      ansible.builtin.template:
+        src: smtp.conf.j2
+        dest: "{{ systemd_user_dropin_dir }}/smtp.conf"
+        mode: "0644"
+      register: _smtp_dropin
+      notify: restart eagle_site
+
+    - name: Reload systemd user units
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+        scope: user
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_user_uid }}/bus"
+      when: _smtp_dropin is changed
+
 - name: Flip current symlink atomically
   ansible.builtin.file:
     src: "{{ release_dir }}"

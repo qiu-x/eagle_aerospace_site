@@ -1,0 +1,26 @@
+# {{ ansible_managed }}
+# Drop-in for the user unit eagle_site.service (runs as user eagle_site).
+# Install to: ~/.config/systemd/user/eagle_site.service.d/smtp.conf
+#
+# Holds no secrets. The SMTP password lives in the EnvironmentFile below
+# (mode 0600, never in the repo, never on the command line).
+#
+# Before installing, compare ExecStart with the current unit:
+#   systemctl --user cat eagle_site.service
+# and keep its -host/-port values if they differ.
+
+[Service]
+WorkingDirectory={{ current_link }}
+EnvironmentFile={{ smtp_env_file }}
+
+# An empty ExecStart= clears the one from the main unit; the next line replaces it.
+ExecStart=
+ExecStart={{ current_link }}/eagle_site \
+    -host {{ eagle_site_host }} \
+    -port {{ eagle_site_port }} \
+    -submissions-file {{ submissions_file }} \
+    -smtp-addr {{ smtp_addr }} \
+    -smtp-tls {{ smtp_tls }} \
+    -smtp-user {{ smtp_user }} \
+    -smtp-from {{ smtp_from }} \
+    -smtp-to {{ smtp_to }}

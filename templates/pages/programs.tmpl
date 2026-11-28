@@ -1,0 +1,30 @@
+{{define "page"}}
+{{with .Content}}
+<section class="container section">
+  <header class="section-head">
+    <p class="eyebrow">{{.Tagline}}</p>
+    <h1>{{.Heading}}</h1>
+    <p class="section-head__lead">{{.Lead}}</p>
+  </header>
+
+  <div class="card-grid card-grid--2">
+    {{range .Programs}}
+    <article class="card program{{if isNew .NewUntil}} card--new{{end}}" id="{{.ID}}">
+      {{if isNew .NewUntil}}{{template "badge_new" $.Strings}}{{end}}
+      <div class="card__body">
+        <p class="eyebrow program__status">{{.Status}}</p>
+        <h2 class="card__title program__name">{{.Name}}</h2>
+        <p class="program__partner"><span class="program__partner-label">{{tr $.Strings "program.partner"}}:</span> {{.Partner}}</p>
+        <p class="card__text">{{.Text}}</p>
+      </div>
+    </article>
+    {{end}}
+  </div>
+
+  <div class="inline-cta">
+    <p>{{.CTAText}}</p>
+    <a class="btn btn--ghost" href="{{$.HomeHref}}contact">{{.CTAButton}}</a>
+  </div>
+</section>
+{{end}}
+{{end}}
